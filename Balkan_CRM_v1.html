@@ -1,0 +1,1059 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Balkan CRM</title>
+<link href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.31.0/dist/tabler-icons.min.css" rel="stylesheet">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap');
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0D1117;--bg2:#161B22;--bg3:#21262D;--bg4:#2D333B;
+  --border:#30363D;--border2:#444C56;
+  --text:#E6EDF3;--text2:#8B949E;--text3:#656D76;
+  --green:#2EA043;--green2:#3FB950;--green-bg:#0D2818;--green-border:#238636;
+  --amber:#D29922;--amber-bg:#271D00;--amber-border:#9E6A03;
+  --red:#F85149;--red-bg:#2D1117;--red-border:#DA3633;
+  --blue:#58A6FF;--blue-bg:#0D1F38;--blue-border:#1F6FEB;
+  --purple:#BC8CFF;--purple-bg:#1E1038;--purple-border:#7C3AED;
+  --radius:6px;--radius2:8px;--radius3:12px;
+  --sidebar:220px;--topbar:52px;
+}
+html,body{height:100%;font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);font-size:14px;line-height:1.5;overflow:hidden}
+#app{display:flex;height:100vh}
+#sidebar{width:var(--sidebar);background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0;overflow-y:auto}
+#main{flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0}
+#topbar{height:var(--topbar);background:var(--bg2);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 20px;gap:10px;flex-shrink:0}
+#content{flex:1;overflow-y:auto;padding:20px;background:var(--bg)}
+.logo-area{padding:16px;border-bottom:1px solid var(--border)}
+.logo-name{font-size:16px;font-weight:600;color:var(--text)}
+.logo-dot{color:var(--green2)}
+.logo-sub{font-size:11px;color:var(--text3);margin-top:1px}
+.nav-section{font-size:10px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:0.8px;padding:14px 12px 4px}
+.nav-item{display:flex;align-items:center;gap:9px;padding:7px 12px;cursor:pointer;font-size:13px;color:var(--text2);border-radius:var(--radius);margin:1px 6px;transition:all .15s}
+.nav-item:hover{background:var(--bg3);color:var(--text)}
+.nav-item.active{background:var(--green-bg);color:var(--green2);border:1px solid var(--green-border)}
+.nav-item i{font-size:15px;flex-shrink:0}
+.nav-badge{margin-left:auto;font-size:10px;font-family:'DM Mono',monospace;background:var(--bg4);color:var(--text2);padding:1px 6px;border-radius:10px}
+.nav-badge.green{background:var(--green-bg);color:var(--green2)}
+.nav-badge.amber{background:var(--amber-bg);color:var(--amber)}
+#topbar h2{font-size:14px;font-weight:600;flex:1;color:var(--text)}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:var(--radius);font-size:12px;font-family:'DM Sans',sans-serif;cursor:pointer;border:1px solid var(--border);background:var(--bg3);color:var(--text2);transition:all .15s;white-space:nowrap}
+.btn:hover{background:var(--bg4);color:var(--text);border-color:var(--border2)}
+.btn.primary{background:var(--green);color:#fff;border-color:var(--green)}
+.btn.primary:hover{background:var(--green2)}
+.btn i{font-size:14px}
+.search-global{display:flex;align-items:center;gap:8px;background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);padding:5px 10px;flex:1;max-width:340px}
+.search-global input{border:none;background:transparent;outline:none;font-size:12px;color:var(--text);font-family:'DM Sans',sans-serif;width:100%}
+.search-global input::placeholder{color:var(--text3)}
+.search-global i{font-size:14px;color:var(--text3)}
+.page{display:none}.page.active{display:block}
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:12px;margin-bottom:20px}
+.stat-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius2);padding:14px 16px}
+.stat-label{font-size:10px;color:var(--text3);margin-bottom:6px;font-weight:600;text-transform:uppercase;letter-spacing:0.5px}
+.stat-value{font-size:22px;font-weight:600;color:var(--text);font-family:'DM Mono',monospace}
+.stat-sub{font-size:11px;color:var(--green2);margin-top:4px}
+.stat-sub.warn{color:var(--amber)}.stat-sub.danger{color:var(--red)}
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius2);margin-bottom:16px;overflow:hidden}
+.card-hdr{display:flex;align-items:center;justify-content:space-between;padding:13px 16px;border-bottom:1px solid var(--border)}
+.card-title{font-size:13px;font-weight:600;color:var(--text)}
+.card-body{padding:16px}
+.tbl-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th{text-align:left;padding:8px 12px;font-size:10px;font-weight:600;color:var(--text3);border-bottom:1px solid var(--border);text-transform:uppercase;letter-spacing:0.5px;white-space:nowrap}
+td{padding:9px 12px;border-bottom:1px solid var(--border);color:var(--text2);vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:var(--bg3)}
+.mono{font-family:'DM Mono',monospace;font-size:11px}
+.badge{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:10px;font-size:10px;font-weight:600;white-space:nowrap}
+.badge.green{background:var(--green-bg);color:var(--green2);border:1px solid var(--green-border)}
+.badge.amber{background:var(--amber-bg);color:var(--amber);border:1px solid var(--amber-border)}
+.badge.red{background:var(--red-bg);color:var(--red);border:1px solid var(--red-border)}
+.badge.blue{background:var(--blue-bg);color:var(--blue);border:1px solid var(--blue-border)}
+.badge.purple{background:var(--purple-bg);color:var(--purple);border:1px solid var(--purple-border)}
+.badge.gray{background:var(--bg4);color:var(--text2);border:1px solid var(--border)}
+.stock-wrap{display:flex;align-items:center;gap:8px;min-width:90px}
+.stock-bar{flex:1;height:3px;background:var(--bg4);border-radius:2px;overflow:hidden}
+.stock-fill{height:100%;border-radius:2px}
+.stock-fill.ok{background:var(--green2)}.stock-fill.warn{background:var(--amber)}.stock-fill.danger{background:var(--red)}
+.filter-row{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap;align-items:center}
+.filter-pill{padding:4px 10px;border-radius:10px;font-size:11px;cursor:pointer;border:1px solid var(--border);background:var(--bg3);color:var(--text2);transition:all .15s}
+.filter-pill.active{background:var(--green-bg);color:var(--green2);border-color:var(--green-border)}
+.search-bar{display:flex;align-items:center;gap:8px;background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);padding:6px 10px;margin-bottom:12px}
+.search-bar input{border:none;background:transparent;outline:none;font-size:12px;color:var(--text);font-family:'DM Sans',sans-serif;flex:1}
+.search-bar i{color:var(--text3);font-size:14px}
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:200;align-items:center;justify-content:center}
+.overlay.open{display:flex}
+.modal{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius3);width:500px;max-width:96vw;max-height:92vh;overflow-y:auto}
+.modal-hdr{display:flex;align-items:center;justify-content:space-between;padding:15px 20px;border-bottom:1px solid var(--border)}
+.modal-title{font-size:14px;font-weight:600;color:var(--text)}
+.modal-body{padding:20px}
+.modal-footer{padding:13px 20px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:8px}
+.form-group{margin-bottom:14px}
+.form-label{display:block;font-size:10px;font-weight:600;color:var(--text2);margin-bottom:5px;text-transform:uppercase;letter-spacing:0.4px}
+.form-input,.form-select,.form-textarea{width:100%;padding:7px 10px;border-radius:var(--radius);border:1px solid var(--border);background:var(--bg3);color:var(--text);font-size:13px;font-family:'DM Sans',sans-serif;outline:none;transition:border-color .15s}
+.form-input:focus,.form-select:focus{border-color:var(--green)}
+.form-select option{background:var(--bg2)}
+.form-textarea{resize:vertical;min-height:70px}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.alert{padding:10px 14px;border-radius:var(--radius);font-size:12px;margin-bottom:12px;display:flex;align-items:flex-start;gap:8px}
+.alert.warn{background:var(--amber-bg);border:1px solid var(--amber-border);color:var(--amber)}
+.alert.info{background:var(--blue-bg);border:1px solid var(--blue-border);color:var(--blue)}
+.lot-grid{display:flex;flex-direction:column;gap:4px}
+.lot-row{display:flex;align-items:center;gap:10px;padding:6px 10px;background:var(--bg3);border-radius:var(--radius);font-size:11px}
+.lot-qty{font-family:'DM Mono',monospace;font-weight:600;color:var(--text);min-width:55px}
+.lot-date{color:var(--text2);flex:1}
+.avatar{width:28px;height:28px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;flex-shrink:0}
+.av-green{background:var(--green-bg);color:var(--green2)}
+.av-blue{background:var(--blue-bg);color:var(--blue)}
+.av-purple{background:var(--purple-bg);color:var(--purple)}
+.av-amber{background:var(--amber-bg);color:var(--amber)}
+.av-red{background:var(--red-bg);color:var(--red)}
+.prog-row{margin-bottom:12px}
+.prog-label{display:flex;justify-content:space-between;font-size:11px;margin-bottom:4px}
+.prog-label span:first-child{color:var(--text2)}
+.prog-label span:last-child{color:var(--text);font-family:'DM Mono',monospace;font-weight:600}
+.prog-bar{height:4px;background:var(--bg4);border-radius:2px;overflow:hidden}
+.prog-fill{height:100%;border-radius:2px;background:var(--green2)}
+.token-badge{display:inline-flex;align-items:center;gap:4px;background:var(--purple-bg);border:1px solid var(--purple-border);color:var(--purple);padding:2px 8px;border-radius:10px;font-size:10px;font-family:'DM Mono',monospace;font-weight:600}
+#toast{position:fixed;bottom:20px;right:20px;z-index:999;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+.toast-msg{background:var(--bg2);border:1px solid var(--green-border);color:var(--green2);padding:10px 16px;border-radius:var(--radius2);font-size:12px;animation:toastIn .3s ease;display:flex;align-items:center;gap:8px}
+.toast-msg.error{border-color:var(--red-border);color:var(--red)}
+@keyframes toastIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.kanban{display:flex;gap:12px;overflow-x:auto;padding-bottom:8px;min-height:200px}
+.kanban-col{min-width:190px;flex-shrink:0}
+.kanban-col-title{font-size:10px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:8px}
+.kanban-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:10px;margin-bottom:6px}
+.kc-id{font-family:'DM Mono',monospace;font-size:10px;color:var(--text3)}
+.kc-name{font-size:12px;font-weight:500;color:var(--text);margin:3px 0}
+.kc-val{font-family:'DM Mono',monospace;font-size:11px;color:var(--green2)}
+.sec-title{font-size:10px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:10px;padding-bottom:6px;border-bottom:1px solid var(--border)}
+.drop-zone{border:2px dashed var(--border);border-radius:var(--radius2);padding:28px;text-align:center;cursor:pointer;transition:border-color .15s}
+.drop-zone:hover{border-color:var(--green)}
+</style>
+</head>
+<body>
+<div id="app">
+<div id="sidebar">
+  <div class="logo-area">
+    <div class="logo-name">Balkan<span class="logo-dot">.</span>CRM</div>
+    <div class="logo-sub">Suplimente alimentare</div>
+  </div>
+  <div class="nav-section">General</div>
+  <div class="nav-item active" data-page="dashboard"><i class="ti ti-layout-dashboard"></i>Dashboard</div>
+  <div class="nav-section">Vânzări</div>
+  <div class="nav-item" data-page="comenzi"><i class="ti ti-shopping-cart"></i>Comenzi<span class="nav-badge green" id="badge-comenzi">0</span></div>
+  <div class="nav-section">Clienți & Parteneri</div>
+  <div class="nav-item" data-page="clienti"><i class="ti ti-users"></i>Clienți</div>
+  <div class="nav-item" data-page="b2b"><i class="ti ti-building-store"></i>Parteneri B2B</div>
+  <div class="nav-item" data-page="b2p"><i class="ti ti-star"></i>Influenceri B2P</div>
+  <div class="nav-section">Inventar</div>
+  <div class="nav-item" data-page="produse"><i class="ti ti-package"></i>Produse & Stoc<span class="nav-badge" id="badge-stoc">0</span></div>
+  <div class="nav-section">Date</div>
+  <div class="nav-item" data-page="import"><i class="ti ti-upload"></i>Import CSV/Excel</div>
+  <div class="nav-section">Admin</div>
+  <div class="nav-item" data-page="setari"><i class="ti ti-settings"></i>Setări sistem</div>
+</div>
+
+<div id="main">
+  <div id="topbar">
+    <h2 id="page-title">Dashboard</h2>
+    <div class="search-global"><i class="ti ti-search"></i><input id="global-search" placeholder="Ctrl+K — caută oriunde..."></div>
+    <button class="btn primary" id="top-btn" onclick="topAction()"><i class="ti ti-plus"></i><span id="top-btn-label">Comandă nouă</span></button>
+  </div>
+  <div id="content">
+
+  <!-- DASHBOARD -->
+  <div id="page-dashboard" class="page active">
+    <div class="stats-grid" id="dash-stats"></div>
+    <div style="display:grid;grid-template-columns:1.4fr 1fr;gap:16px">
+      <div class="card">
+        <div class="card-hdr"><span class="card-title">Comenzi recente</span><button class="btn" onclick="nav('comenzi')">Toate <i class="ti ti-arrow-right"></i></button></div>
+        <div class="tbl-wrap"><table><thead><tr><th>Client</th><th>Canal</th><th>Valoare</th><th>Status</th></tr></thead><tbody id="dash-orders"></tbody></table></div>
+      </div>
+      <div class="card">
+        <div class="card-hdr"><span class="card-title">Vânzări per canal</span></div>
+        <div class="card-body" id="dash-channels"></div>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:0">
+      <div class="card">
+        <div class="card-hdr"><span class="card-title"><i class="ti ti-alert-triangle" style="color:var(--amber);margin-right:4px"></i>Alerte stoc</span><button class="btn" onclick="nav('produse')">Stocuri</button></div>
+        <div class="tbl-wrap"><table><thead><tr><th>Produs</th><th>Stoc</th><th>Zile rămase</th><th>Alertă</th></tr></thead><tbody id="dash-stock-alerts"></tbody></table></div>
+      </div>
+      <div class="card">
+        <div class="card-hdr"><span class="card-title"><i class="ti ti-calendar-x" style="color:var(--red);margin-right:4px"></i>Termene valabilitate (&lt;90z)</span></div>
+        <div class="tbl-wrap"><table><thead><tr><th>Produs / Lot</th><th>Cant.</th><th>Termen</th><th>Zile</th></tr></thead><tbody id="dash-exp-alerts"></tbody></table></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- COMENZI -->
+  <div id="page-comenzi" class="page">
+    <div style="display:flex;gap:8px;margin-bottom:12px">
+      <button class="btn" id="view-list-btn" onclick="setOrderView('list')"><i class="ti ti-list"></i>Listă</button>
+      <button class="btn" id="view-kanban-btn" onclick="setOrderView('kanban')"><i class="ti ti-layout-kanban"></i>Kanban</button>
+    </div>
+    <div class="filter-row" id="order-filters"></div>
+    <div class="search-bar"><i class="ti ti-search"></i><input id="order-search" placeholder="Caută client, AWB, număr comandă..." oninput="renderOrders()"></div>
+    <div id="orders-list-view">
+      <div class="card"><div class="tbl-wrap"><table>
+        <thead><tr><th>Nr.</th><th>Client</th><th>Canal</th><th>Agent</th><th>Produs</th><th>Valoare</th><th>Curier</th><th>AWB</th><th>Data</th><th>Status</th><th></th></tr></thead>
+        <tbody id="orders-tbody"></tbody>
+      </table></div></div>
+    </div>
+    <div id="orders-kanban-view" style="display:none">
+      <div class="kanban" id="kanban-board"></div>
+    </div>
+  </div>
+
+  <!-- CLIENȚI -->
+  <div id="page-clienti" class="page">
+    <div class="filter-row" id="client-filters"></div>
+    <div class="search-bar"><i class="ti ti-search"></i><input id="client-search" placeholder="Caută după nume, email, telefon..." oninput="renderClienti()"></div>
+    <div class="card"><div class="tbl-wrap"><table>
+      <thead><tr><th>Client</th><th>Email</th><th>Telefon</th><th>Sursă</th><th>Agent</th><th>Comenzi</th><th>LTV</th><th>Ultima comandă</th><th>Tag</th></tr></thead>
+      <tbody id="clienti-tbody"></tbody>
+    </table></div></div>
+  </div>
+
+  <!-- B2B -->
+  <div id="page-b2b" class="page">
+    <div class="filter-row" id="b2b-filters"></div>
+    <div class="search-bar"><i class="ti ti-search"></i><input id="b2b-search" placeholder="Caută partener..." oninput="renderB2B()"></div>
+    <div class="card"><div class="tbl-wrap"><table>
+      <thead><tr><th>Partener</th><th>Tip</th><th>Oraș</th><th>Agent</th><th>Comenzi</th><th>Val. totală</th><th>Sold neachitat</th><th>Scadență</th></tr></thead>
+      <tbody id="b2b-tbody"></tbody>
+    </table></div></div>
+  </div>
+
+  <!-- B2P -->
+  <div id="page-b2p" class="page">
+    <div class="stats-grid" id="b2p-stats"></div>
+    <div class="filter-row" id="b2p-filters"></div>
+    <div class="search-bar"><i class="ti ti-search"></i><input id="b2p-search" placeholder="Caută influencer, cod..." oninput="renderB2P()"></div>
+    <div class="card"><div class="tbl-wrap"><table>
+      <thead><tr><th>Partener</th><th>Tip</th><th>Cod</th><th>Red.%</th><th>Com.%</th><th>Agent</th><th>Vânzări generate</th><th>Tokenuri</th><th>Status</th></tr></thead>
+      <tbody id="b2p-tbody"></tbody>
+    </table></div></div>
+  </div>
+
+  <!-- PRODUSE -->
+  <div id="page-produse" class="page">
+    <div class="stats-grid" id="produse-stats"></div>
+    <div class="filter-row" id="produse-filters"></div>
+    <div class="search-bar"><i class="ti ti-search"></i><input id="produse-search" placeholder="Caută produs, ID, SKU..." oninput="renderProduse()"></div>
+    <div class="card"><div class="tbl-wrap"><table>
+      <thead><tr><th>ID</th><th>Produs</th><th>Categorie</th><th>Preț</th><th>Stoc total</th><th>Progres</th><th>Zile rămase</th><th>Loturi</th><th></th></tr></thead>
+      <tbody id="produse-tbody"></tbody>
+    </table></div></div>
+  </div>
+
+  <!-- IMPORT -->
+  <div id="page-import" class="page">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px">
+      <div class="card" style="cursor:pointer" onclick="openImport('produse')"><div class="card-body" style="text-align:center;padding:28px"><i class="ti ti-package" style="font-size:26px;color:var(--green2);display:block;margin-bottom:10px"></i><div style="font-weight:600;margin-bottom:4px">Produse & Stoc</div><div style="font-size:11px;color:var(--text3)">ID, Denumire, Categorie, Preț, Stoc</div></div></div>
+      <div class="card" style="cursor:pointer" onclick="openImport('clienti')"><div class="card-body" style="text-align:center;padding:28px"><i class="ti ti-users" style="font-size:26px;color:var(--blue);display:block;margin-bottom:10px"></i><div style="font-weight:600;margin-bottom:4px">Clienți</div><div style="font-size:11px;color:var(--text3)">Nume, Email, Telefon, Canal, Agent</div></div></div>
+      <div class="card" style="cursor:pointer" onclick="openImport('comenzi')"><div class="card-body" style="text-align:center;padding:28px"><i class="ti ti-shopping-cart" style="font-size:26px;color:var(--amber);display:block;margin-bottom:10px"></i><div style="font-weight:600;margin-bottom:4px">Comenzi</div><div style="font-size:11px;color:var(--text3)">Nr., Client, Canal, Produs, Valoare, Data</div></div></div>
+      <div class="card" style="cursor:pointer" onclick="openImport('parteneri')"><div class="card-body" style="text-align:center;padding:28px"><i class="ti ti-star" style="font-size:26px;color:var(--purple);display:block;margin-bottom:10px"></i><div style="font-weight:600;margin-bottom:4px">Parteneri B2B / B2P</div><div style="font-size:11px;color:var(--text3)">Nume, Tip, Cod, Reducere%, Comision%</div></div></div>
+    </div>
+    <div class="card">
+      <div class="card-hdr"><span class="card-title">Istoric importuri</span></div>
+      <div class="tbl-wrap"><table><thead><tr><th>Fișier</th><th>Tip</th><th>Rânduri</th><th>Data</th><th>Status</th></tr></thead><tbody id="import-history"></tbody></table></div>
+    </div>
+  </div>
+
+  <!-- SETĂRI -->
+  <div id="page-setari" class="page">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+      <div class="card">
+        <div class="card-hdr"><span class="card-title">Tipuri parteneri B2P</span><button class="btn primary" onclick="openModal('modal-tip-b2p')"><i class="ti ti-plus"></i>Adaugă</button></div>
+        <div class="card-body" id="b2p-types-list"></div>
+      </div>
+      <div class="card">
+        <div class="card-hdr"><span class="card-title">Agenți interni</span><button class="btn primary" onclick="openModal('modal-agent')"><i class="ti ti-plus"></i>Adaugă</button></div>
+        <div class="card-body" id="agents-list"></div>
+      </div>
+      <div class="card">
+        <div class="card-hdr"><span class="card-title">Parametri alerte</span></div>
+        <div class="card-body">
+          <div class="form-group"><label class="form-label">Zile alertă termen valabilitate</label><input class="form-input" type="number" id="set-exp-days"></div>
+          <div class="form-group"><label class="form-label">Stoc minim global (buc)</label><input class="form-input" type="number" id="set-min-stock"></div>
+          <button class="btn primary" onclick="saveSettings()"><i class="ti ti-check"></i>Salvează</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-hdr"><span class="card-title">Curieri configurați</span></div>
+        <div class="card-body">
+          <div style="font-size:12px;color:var(--text2);margin-bottom:6px">Cargus, FanCourier, DPD, Sameday</div>
+          <div style="font-size:11px;color:var(--text3)">Integrare API disponibilă în producție. Generare AWB și tracking automat incluse în planul de implementare Faza 3.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  </div>
+</div>
+</div>
+
+<div id="toast"></div>
+
+<!-- MODAL: Comandă nouă -->
+<div class="overlay" id="modal-comanda">
+<div class="modal">
+  <div class="modal-hdr"><span class="modal-title">Comandă nouă</span><button class="btn" onclick="closeModal('modal-comanda')"><i class="ti ti-x"></i></button></div>
+  <div class="modal-body">
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Canal vânzare</label><select class="form-select" id="f-canal"><option>Balkan.ro</option><option>eMAG</option><option>Trendyol</option><option>B2B</option></select></div>
+      <div class="form-group"><label class="form-label">Agent</label><select class="form-select" id="f-agent-order"></select></div>
+    </div>
+    <div class="form-group"><label class="form-label">Client (email sau nume)</label><input class="form-input" id="f-client" placeholder="andrei@gmail.com sau Andrei Marian"></div>
+    <div class="form-group"><label class="form-label">Produs</label><select class="form-select" id="f-produs"></select></div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Cantitate</label><input class="form-input" type="number" id="f-qty" value="1" min="1"></div>
+      <div class="form-group"><label class="form-label">Cod afiliere (opțional)</label><input class="form-input" id="f-cod" placeholder="ex: MARIA15"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Curier</label><select class="form-select" id="f-curier"><option>Cargus</option><option>FanCourier</option><option>DPD</option><option>Sameday</option></select></div>
+      <div class="form-group"><label class="form-label">Cost livrare (lei)</label><input class="form-input" type="number" id="f-delivery" value="15"></div>
+    </div>
+  </div>
+  <div class="modal-footer">
+    <button class="btn" onclick="closeModal('modal-comanda')">Anulează</button>
+    <button class="btn primary" onclick="saveOrder()"><i class="ti ti-check"></i>Creează comanda</button>
+  </div>
+</div></div>
+
+<!-- MODAL: Produs nou -->
+<div class="overlay" id="modal-produs">
+<div class="modal">
+  <div class="modal-hdr"><span class="modal-title">Produs nou</span><button class="btn" onclick="closeModal('modal-produs')"><i class="ti ti-x"></i></button></div>
+  <div class="modal-body">
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">ID Produs *</label><input class="form-input" id="p-id" placeholder="BLK-030"></div>
+      <div class="form-group"><label class="form-label">SKU</label><input class="form-input" id="p-sku" placeholder="SKU-030"></div>
+    </div>
+    <div class="form-group"><label class="form-label">Denumire produs *</label><input class="form-input" id="p-name" placeholder="Magneziu Bisgliconat 120cps"></div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Categorie</label><select class="form-select" id="p-cat"><option>Proteine</option><option>Acizi grași</option><option>Performanță</option><option>Imunitate</option><option>Beauty</option><option>Vitamine</option><option>Minerale</option></select></div>
+      <div class="form-group"><label class="form-label">Prag minim alertă (buc)</label><input class="form-input" type="number" id="p-min" value="10"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Preț vânzare (lei)</label><input class="form-input" type="number" id="p-price" placeholder="0"></div>
+      <div class="form-group"><label class="form-label">Preț achiziție (lei)</label><input class="form-input" type="number" id="p-cost" placeholder="0"></div>
+    </div>
+    <div style="border-top:1px solid var(--border);margin:4px 0 14px;padding-top:14px">
+      <div class="sec-title">Lot inițial (opțional)</div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Cantitate (buc)</label><input class="form-input" type="number" id="p-qty" value="0"></div>
+        <div class="form-group"><label class="form-label">Termen valabilitate</label><input class="form-input" type="date" id="p-exp"></div>
+      </div>
+    </div>
+  </div>
+  <div class="modal-footer">
+    <button class="btn" onclick="closeModal('modal-produs')">Anulează</button>
+    <button class="btn primary" onclick="saveProduct()"><i class="ti ti-check"></i>Salvează produsul</button>
+  </div>
+</div></div>
+
+<!-- MODAL: Lot nou -->
+<div class="overlay" id="modal-lot">
+<div class="modal" style="width:420px">
+  <div class="modal-hdr"><span class="modal-title" id="lot-modal-title">Lot nou</span><button class="btn" onclick="closeModal('modal-lot')"><i class="ti ti-x"></i></button></div>
+  <div class="modal-body">
+    <input type="hidden" id="lot-product-id">
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Cantitate (buc) *</label><input class="form-input" type="number" id="lot-qty" value="0" min="1"></div>
+      <div class="form-group"><label class="form-label">Termen valabilitate *</label><input class="form-input" type="date" id="lot-exp"></div>
+    </div>
+    <div class="form-group"><label class="form-label">Număr lot (opțional)</label><input class="form-input" id="lot-nr" placeholder="ex: LOT-2026-04"></div>
+  </div>
+  <div class="modal-footer">
+    <button class="btn" onclick="closeModal('modal-lot')">Anulează</button>
+    <button class="btn primary" onclick="saveLot()"><i class="ti ti-check"></i>Adaugă lot</button>
+  </div>
+</div></div>
+
+<!-- MODAL: Detalii loturi -->
+<div class="overlay" id="modal-lot-detail">
+<div class="modal">
+  <div class="modal-hdr"><span class="modal-title" id="lot-detail-title">Loturi produs</span><button class="btn" onclick="closeModal('modal-lot-detail')"><i class="ti ti-x"></i></button></div>
+  <div class="modal-body" id="lot-detail-body"></div>
+  <div class="modal-footer">
+    <button class="btn primary" onclick="openAddLot()"><i class="ti ti-plus"></i>Lot nou (receptie)</button>
+    <button class="btn" onclick="closeModal('modal-lot-detail')">Închide</button>
+  </div>
+</div></div>
+
+<!-- MODAL: Client nou -->
+<div class="overlay" id="modal-client">
+<div class="modal">
+  <div class="modal-hdr"><span class="modal-title">Client nou</span><button class="btn" onclick="closeModal('modal-client')"><i class="ti ti-x"></i></button></div>
+  <div class="modal-body">
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Nume complet *</label><input class="form-input" id="c-name" placeholder="Ion Popescu"></div>
+      <div class="form-group"><label class="form-label">Email *</label><input class="form-input" id="c-email" placeholder="ion@email.com"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Telefon</label><input class="form-input" id="c-phone" placeholder="07xx xxx xxx"></div>
+      <div class="form-group"><label class="form-label">Canal origine</label><select class="form-select" id="c-canal"><option>Balkan.ro</option><option>eMAG</option><option>Trendyol</option><option>B2B Referit</option><option>Cod afiliere</option></select></div>
+    </div>
+    <div class="form-group"><label class="form-label">Agent responsabil</label><select class="form-select" id="c-agent"></select></div>
+  </div>
+  <div class="modal-footer">
+    <button class="btn" onclick="closeModal('modal-client')">Anulează</button>
+    <button class="btn primary" onclick="saveClient()"><i class="ti ti-check"></i>Salvează clientul</button>
+  </div>
+</div></div>
+
+<!-- MODAL: Partener B2B -->
+<div class="overlay" id="modal-b2b">
+<div class="modal">
+  <div class="modal-hdr"><span class="modal-title">Partener B2B nou</span><button class="btn" onclick="closeModal('modal-b2b')"><i class="ti ti-x"></i></button></div>
+  <div class="modal-body">
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Denumire *</label><input class="form-input" id="b2b-name" placeholder="Farmacia Dona"></div>
+      <div class="form-group"><label class="form-label">CUI</label><input class="form-input" id="b2b-cui" placeholder="RO12345678"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Tip</label><select class="form-select" id="b2b-tip"><option>Farmacie</option><option>Sală sport</option><option>Clinică beauty</option><option>Altul</option></select></div>
+      <div class="form-group"><label class="form-label">Oraș</label><input class="form-input" id="b2b-city" placeholder="București"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Email contact</label><input class="form-input" id="b2b-email"></div>
+      <div class="form-group"><label class="form-label">Agent intern</label><select class="form-select" id="b2b-agent"></select></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Termene plată (zile)</label><input class="form-input" type="number" id="b2b-terms" value="30"></div>
+      <div class="form-group"><label class="form-label">Sold inițial (lei)</label><input class="form-input" type="number" id="b2b-sold" value="0"></div>
+    </div>
+  </div>
+  <div class="modal-footer">
+    <button class="btn" onclick="closeModal('modal-b2b')">Anulează</button>
+    <button class="btn primary" onclick="saveB2B()"><i class="ti ti-check"></i>Salvează</button>
+  </div>
+</div></div>
+
+<!-- MODAL: Partener B2P -->
+<div class="overlay" id="modal-b2p">
+<div class="modal">
+  <div class="modal-hdr"><span class="modal-title">Partener B2P nou</span><button class="btn" onclick="closeModal('modal-b2p')"><i class="ti ti-x"></i></button></div>
+  <div class="modal-body">
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Username / Nume *</label><input class="form-input" id="bp-user" placeholder="@fitbymaria"></div>
+      <div class="form-group"><label class="form-label">Tip</label><select class="form-select" id="bp-tip"></select></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Cod afiliere *</label><input class="form-input" id="bp-cod" placeholder="MARIA15"></div>
+      <div class="form-group"><label class="form-label">Agent intern</label><select class="form-select" id="bp-agent"></select></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Reducere client (%)</label><input class="form-input" type="number" id="bp-red" value="15" min="0" max="50"></div>
+      <div class="form-group"><label class="form-label">Comision partener (%)</label><input class="form-input" type="number" id="bp-com" value="8" min="0" max="50"></div>
+    </div>
+    <div class="form-group"><label class="form-label">Email</label><input class="form-input" id="bp-email" placeholder="contact@email.com"></div>
+  </div>
+  <div class="modal-footer">
+    <button class="btn" onclick="closeModal('modal-b2p')">Anulează</button>
+    <button class="btn primary" onclick="saveB2P()"><i class="ti ti-check"></i>Salvează</button>
+  </div>
+</div></div>
+
+<!-- MODAL: Tip B2P -->
+<div class="overlay" id="modal-tip-b2p">
+<div class="modal" style="width:380px">
+  <div class="modal-hdr"><span class="modal-title">Tip partener B2P nou</span><button class="btn" onclick="closeModal('modal-tip-b2p')"><i class="ti ti-x"></i></button></div>
+  <div class="modal-body">
+    <div class="form-group"><label class="form-label">Denumire tip *</label><input class="form-input" id="tip-name" placeholder="ex: Kinetoterapeut"></div>
+  </div>
+  <div class="modal-footer">
+    <button class="btn" onclick="closeModal('modal-tip-b2p')">Anulează</button>
+    <button class="btn primary" onclick="saveTip()"><i class="ti ti-check"></i>Adaugă tip</button>
+  </div>
+</div></div>
+
+<!-- MODAL: Agent -->
+<div class="overlay" id="modal-agent">
+<div class="modal" style="width:380px">
+  <div class="modal-hdr"><span class="modal-title">Agent intern nou</span><button class="btn" onclick="closeModal('modal-agent')"><i class="ti ti-x"></i></button></div>
+  <div class="modal-body">
+    <div class="form-group"><label class="form-label">Nume agent *</label><input class="form-input" id="agent-name" placeholder="Ion Popescu"></div>
+    <div class="form-group"><label class="form-label">Email</label><input class="form-input" id="agent-email" placeholder="ion@balkan.ro"></div>
+  </div>
+  <div class="modal-footer">
+    <button class="btn" onclick="closeModal('modal-agent')">Anulează</button>
+    <button class="btn primary" onclick="saveAgent()"><i class="ti ti-check"></i>Adaugă agent</button>
+  </div>
+</div></div>
+
+<!-- MODAL: Import -->
+<div class="overlay" id="modal-import">
+<div class="modal">
+  <div class="modal-hdr"><span class="modal-title" id="import-modal-title">Import</span><button class="btn" onclick="closeModal('modal-import')"><i class="ti ti-x"></i></button></div>
+  <div class="modal-body">
+    <div class="alert info"><i class="ti ti-info-circle"></i><span id="import-hint">Selectați fișierul</span></div>
+    <div class="drop-zone" onclick="document.getElementById('file-input').click()">
+      <i class="ti ti-upload" style="font-size:22px;color:var(--text3);display:block;margin-bottom:8px"></i>
+      <div style="font-size:13px;color:var(--text2)">Apasă pentru a selecta fișierul</div>
+      <div style="font-size:11px;color:var(--text3);margin-top:4px">.csv, .xlsx — max 10MB</div>
+    </div>
+    <input type="file" id="file-input" accept=".csv,.xlsx" style="display:none" onchange="handleFileImport(event)">
+    <div id="import-preview" style="margin-top:12px"></div>
+  </div>
+  <div class="modal-footer">
+    <button class="btn" onclick="closeModal('modal-import')">Anulează</button>
+    <button class="btn primary" onclick="confirmImport()"><i class="ti ti-check"></i>Confirmă importul</button>
+  </div>
+</div></div>
+
+<!-- MODAL: Status comandă -->
+<div class="overlay" id="modal-status">
+<div class="modal" style="width:380px">
+  <div class="modal-hdr"><span class="modal-title">Actualizare status comandă</span><button class="btn" onclick="closeModal('modal-status')"><i class="ti ti-x"></i></button></div>
+  <div class="modal-body">
+    <input type="hidden" id="status-order-id">
+    <div class="form-group"><label class="form-label">Status curent</label><div id="status-current" style="font-size:13px;padding:6px 0"></div></div>
+    <div class="form-group"><label class="form-label">Status nou *</label>
+      <select class="form-select" id="status-new">
+        <option>Nou</option><option>Confirmat</option><option>Procesare</option><option>AWB generat</option><option>Expediat</option><option>In livrare</option><option>Livrat</option><option>Refuzat</option><option>Retur</option><option>Anulat</option>
+      </select>
+    </div>
+    <div class="form-group"><label class="form-label">AWB (dacă se generează)</label><input class="form-input" id="status-awb" placeholder="AWBxxxxxxx"></div>
+  </div>
+  <div class="modal-footer">
+    <button class="btn" onclick="closeModal('modal-status')">Anulează</button>
+    <button class="btn primary" onclick="confirmStatus()"><i class="ti ti-check"></i>Actualizează</button>
+  </div>
+</div></div>
+
+<script>
+// ═══ STORAGE ═══════════════════════════════════════════════
+const K={products:'blk_products',batches:'blk_batches',orders:'blk_orders',customers:'blk_customers',b2b:'blk_b2b',b2p:'blk_b2p',agents:'blk_agents',tipuriB2P:'blk_tip_b2p',settings:'blk_settings',importHistory:'blk_import_history',orderCounter:'blk_order_counter'};
+const ld=k=>{try{return JSON.parse(localStorage.getItem(K[k]))||null}catch{return null}};
+const sv=(k,v)=>localStorage.setItem(K[k],JSON.stringify(v));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+let db={};
+function loadAll(){Object.keys(K).forEach(k=>{db[k]=ld(k)||(k==='orderCounter'?2401:[])});}
+
+// ═══ SEED DATA ═════════════════════════════════════════════
+function initData(){
+  if(!ld('agents'))sv('agents',[{id:'ag1',name:'Maria Ionescu',email:'maria@balkan.ro'},{id:'ag2',name:'Andrei Pop',email:'andrei@balkan.ro'},{id:'ag3',name:'Cristina Dinu',email:'cristina@balkan.ro'}]);
+  if(!ld('tipuriB2P'))sv('tipuriB2P',['Influencer','Antrenor','Nutriționist','Kinetoterapeut']);
+  if(!ld('settings'))sv('settings',{expDays:90,minStock:10});
+  if(!ld('products')){
+    sv('products',[
+      {id:'BLK-001',sku:'SKU-001',name:'Omega 3 Premium 90cps',cat:'Acizi grași',price:89,cost:42,minStock:15},
+      {id:'BLK-002',sku:'SKU-002',name:'Whey Protein Ciocolată 2kg',cat:'Proteine',price:245,cost:110,minStock:20},
+      {id:'BLK-003',sku:'SKU-003',name:'Creatină Monohidrat 500g',cat:'Performanță',price:119,cost:55,minStock:10},
+      {id:'BLK-004',sku:'SKU-004',name:'Colagen Marin 300g',cat:'Beauty',price:169,cost:78,minStock:15},
+      {id:'BLK-005',sku:'SKU-005',name:'Zinc + Vitamina C 60cps',cat:'Imunitate',price:59,cost:22,minStock:25},
+      {id:'BLK-006',sku:'SKU-006',name:'Magneziu Bisgliconat 120cps',cat:'Minerale',price:79,cost:35,minStock:20},
+      {id:'BLK-007',sku:'SKU-007',name:'Vitamina D3 5000UI 90cps',cat:'Vitamine',price:69,cost:30,minStock:20},
+      {id:'BLK-008',sku:'SKU-008',name:'Pre-Workout Extreme 400g',cat:'Performanță',price:179,cost:80,minStock:10},
+    ]);
+    const ad=(d,n)=>{let x=new Date(d);x.setDate(x.getDate()+n);return x.toISOString().split('T')[0]};
+    const t=new Date();
+    sv('batches',[
+      {id:uid(),productId:'BLK-001',qty:8,exp:ad(t,60),lotNr:'LOT-2024-08',dateIn:ad(t,-180)},
+      {id:uid(),productId:'BLK-002',qty:20,exp:ad(t,120),lotNr:'LOT-2025-01',dateIn:ad(t,-90)},
+      {id:uid(),productId:'BLK-002',qty:150,exp:ad(t,330),lotNr:'LOT-2025-11',dateIn:ad(t,-30)},
+      {id:uid(),productId:'BLK-003',qty:3,exp:ad(t,45),lotNr:'LOT-2024-09',dateIn:ad(t,-200)},
+      {id:uid(),productId:'BLK-004',qty:14,exp:ad(t,75),lotNr:'LOT-2025-02',dateIn:ad(t,-120)},
+      {id:uid(),productId:'BLK-005',qty:150,exp:ad(t,400),lotNr:'LOT-2025-12',dateIn:ad(t,-20)},
+      {id:uid(),productId:'BLK-006',qty:45,exp:ad(t,250),lotNr:'LOT-2025-08',dateIn:ad(t,-60)},
+      {id:uid(),productId:'BLK-007',qty:88,exp:ad(t,300),lotNr:'LOT-2025-09',dateIn:ad(t,-45)},
+      {id:uid(),productId:'BLK-008',qty:7,exp:ad(t,85),lotNr:'LOT-2025-03',dateIn:ad(t,-100)},
+    ]);
+  }
+  if(!ld('customers'))sv('customers',[
+    {id:'c1',name:'Andrei Marian',email:'andrei@gmail.com',phone:'0722111222',canal:'Balkan.ro',agentId:'ag1',ltv:1840,orders:7,lastOrder:'2026-05-19',tags:['VIP']},
+    {id:'c2',name:'Ioana Popescu',email:'ioana.p@yahoo.ro',phone:'0741222333',canal:'eMAG',agentId:'ag2',ltv:645,orders:3,lastOrder:'2026-05-18',tags:[]},
+    {id:'c3',name:'Mihai Costea',email:'m.costea@gmail.com',phone:'0756333444',canal:'Cod afiliere',agentId:'ag1',ltv:420,orders:2,lastOrder:'2026-05-17',tags:['Nou']},
+    {id:'c4',name:'Livia Nicu',email:'livia@outlook.com',phone:'0731444555',canal:'Balkan.ro',agentId:'ag3',ltv:189,orders:1,lastOrder:'2026-04-10',tags:[]},
+    {id:'c5',name:'Bogdan Stan',email:'bogdan.s@gmail.com',phone:'0766555666',canal:'Trendyol',agentId:'ag2',ltv:980,orders:5,lastOrder:'2026-05-15',tags:['VIP']},
+    {id:'c6',name:'Elena Radu',email:'elena.r@yahoo.ro',phone:'0721666777',canal:'Balkan.ro',agentId:'ag1',ltv:2400,orders:9,lastOrder:'2026-05-19',tags:['VIP']},
+  ]);
+  if(!ld('b2b')){
+    const ad=(d,n)=>{let x=new Date(d);x.setDate(x.getDate()+n);return x.toISOString().split('T')[0]};const t=new Date();
+    sv('b2b',[
+      {id:'b1',name:'Farmacia Dona',cui:'RO12345678',tip:'Farmacie',city:'București',email:'contact@dona.ro',agentId:'ag1',terms:30,sold:2100,orders:12,totalVal:8400,invoiceDue:ad(t,5)},
+      {id:'b2',name:'Sala Power Gym',cui:'RO23456789',tip:'Sală sport',city:'Cluj-Napoca',email:'office@powergym.ro',agentId:'ag2',terms:45,sold:0,orders:8,totalVal:5900,invoiceDue:ad(t,20)},
+      {id:'b3',name:'Clinica BeautyMed',cui:'RO34567890',tip:'Clinică beauty',city:'Iași',email:'info@beautymed.ro',agentId:'ag3',terms:30,sold:800,orders:5,totalVal:3200,invoiceDue:ad(t,-3)},
+      {id:'b4',name:'Sensiblu Pharmacy',cui:'RO45678901',tip:'Farmacie',city:'Timișoara',email:'office@sensiblu.ro',agentId:'ag1',terms:60,sold:0,orders:4,totalVal:2100,invoiceDue:ad(t,40)},
+    ]);
+  }
+  if(!ld('b2p'))sv('b2p',[
+    {id:'bp1',user:'@fitbymaria',tip:'Influencer',cod:'MARIA15',red:15,com:8,agentId:'ag1',email:'maria@fit.ro',sales:3240,tokens:28,tokensPaid:10,ordersMonth:4},
+    {id:'bp2',user:'@antrenorulpop',tip:'Antrenor',cod:'POPFIT20',red:20,com:10,agentId:'ag2',email:'pop@antrenor.ro',sales:1680,tokens:15,tokensPaid:5,ordersMonth:2},
+    {id:'bp3',user:'@healthwithalina',tip:'Nutriționist',cod:'ALINA10',red:10,com:6,agentId:'ag3',email:'alina@health.ro',sales:890,tokens:8,tokensPaid:8,ordersMonth:0},
+    {id:'bp4',user:'@gainsbycristi',tip:'Antrenor',cod:'CRISTI12',red:12,com:7,agentId:'ag2',email:'cristi@gains.ro',sales:540,tokens:4,tokensPaid:0,ordersMonth:1},
+  ]);
+  if(!ld('orders')){
+    sv('orders',[
+      {id:'o1',nr:'#BLK-2401',clientId:'c1',canal:'Balkan.ro',agentId:'ag1',product:'BLK-002',qty:2,value:340,costLiv:15,cod:'',curier:'Cargus',awb:'AWB123456',date:'2026-05-19',status:'Livrat'},
+      {id:'o2',nr:'#BLK-2400',clientId:'b1',canal:'B2B',agentId:'ag1',product:'BLK-001',qty:15,value:2100,costLiv:0,cod:'',curier:'FanCourier',awb:'AWB123455',date:'2026-05-19',status:'Procesare'},
+      {id:'o3',nr:'#BLK-2399',clientId:'c3',canal:'Balkan.ro',agentId:'ag1',product:'BLK-002',qty:4,value:680,costLiv:15,cod:'MARIA15',curier:'Cargus',awb:'AWB123454',date:'2026-05-18',status:'Livrat'},
+      {id:'o4',nr:'#BLK-2398',clientId:'c2',canal:'eMAG',agentId:'ag2',product:'BLK-005',qty:1,value:59,costLiv:0,cod:'',curier:'FanCourier',awb:'AWB123453',date:'2026-05-18',status:'Livrat'},
+      {id:'o5',nr:'#BLK-2397',clientId:'b2',canal:'B2B',agentId:'ag2',product:'BLK-003',qty:10,value:1190,costLiv:0,cod:'',curier:'DPD',awb:'',date:'2026-05-17',status:'Nou'},
+      {id:'o6',nr:'#BLK-2396',clientId:'c5',canal:'Trendyol',agentId:'ag2',product:'BLK-004',qty:1,value:169,costLiv:15,cod:'',curier:'Sameday',awb:'AWB123452',date:'2026-05-17',status:'Retur'},
+      {id:'o7',nr:'#BLK-2395',clientId:'c6',canal:'Balkan.ro',agentId:'ag1',product:'BLK-007',qty:3,value:207,costLiv:15,cod:'POPFIT20',curier:'Cargus',awb:'AWB123451',date:'2026-05-16',status:'Expediat'},
+      {id:'o8',nr:'#BLK-2394',clientId:'c4',canal:'Balkan.ro',agentId:'ag3',product:'BLK-006',qty:2,value:158,costLiv:15,cod:'',curier:'FanCourier',awb:'AWB123450',date:'2026-05-15',status:'Livrat'},
+    ]);
+    sv('orderCounter',2401);
+  }
+  if(!ld('importHistory'))sv('importHistory',[
+    {file:'produse_mai2025.xlsx',tip:'Produse',rows:38,date:'2025-05-15',status:'Succes'},
+    {file:'clienti_emag_q1.csv',tip:'Clienți',rows:204,date:'2025-04-02',status:'Succes'},
+  ]);
+  loadAll();
+}
+
+// ═══ HELPERS ═══════════════════════════════════════════════
+const fmtD=d=>{if(!d)return '—';return new Date(d).toLocaleDateString('ro-RO',{day:'2-digit',month:'short',year:'numeric'})};
+const days=(d)=>{if(!d)return 9999;return Math.round((new Date(d)-new Date())/(864e5))};
+const ini=n=>{if(!n)return '??';const p=n.replace('@','').split(' ');return(p[0][0]+(p[1]?p[1][0]:p[0][1]||'')).toUpperCase()};
+const avCol=s=>{const c=['av-green','av-blue','av-purple','av-amber','av-red'];let h=0;for(let i=0;i<s.length;i++)h=(h<<5)-h+s.charCodeAt(i);return c[Math.abs(h)%c.length]};
+const getAgent=id=>db.agents.find(a=>a.id===id)||{name:'—'};
+const getProduct=id=>db.products.find(p=>p.id===id)||{name:'Produs sters',price:0};
+const getStock=id=>db.batches.filter(b=>b.productId===id).reduce((s,b)=>s+b.qty,0);
+const getClientName=id=>{const c=db.customers.find(x=>x.id===id);if(c)return c.name;const b=db.b2b.find(x=>x.id===id);return b?b.name:id||'—'};
+const sBadge=s=>{const m={Nou:'blue',Confirmat:'blue',Procesare:'amber','AWB generat':'amber',Expediat:'amber','In livrare':'amber',Livrat:'green',Refuzat:'red',Retur:'red',Anulat:'red'};return`<span class="badge ${m[s]||'gray'}">${s}</span>`};
+const cBadge=c=>{const m={'Balkan.ro':'blue',eMAG:'amber',Trendyol:'purple',B2B:'green'};return`<span class="badge ${m[c]||'gray'}">${c}</span>`};
+
+function calcDaysLeft(pid){
+  const stock=getStock(pid);if(stock===0)return 0;
+  const soldQty=db.orders.filter(o=>o.product===pid&&o.status==='Livrat'&&new Date(o.date)>=new Date(Date.now()-90*864e5)).reduce((s,o)=>s+o.qty,0);
+  if(soldQty===0)return 9999;
+  return Math.round(stock/(soldQty/90));
+}
+
+function toast(msg,type=''){
+  const t=document.getElementById('toast');
+  const d=document.createElement('div');
+  d.className='toast-msg'+(type==='error'?' error':'');
+  d.innerHTML=`<i class="ti ti-${type==='error'?'x':'check'}"></i>${msg}`;
+  t.appendChild(d);setTimeout(()=>d.remove(),3200);
+}
+
+// ═══ NAVIGATION ════════════════════════════════════════════
+let currentPage='dashboard';
+const pageCfg={
+  dashboard:{title:'Dashboard',action:'Comandă nouă',modal:'modal-comanda'},
+  comenzi:{title:'Comenzi',action:'Comandă nouă',modal:'modal-comanda'},
+  clienti:{title:'Clienți',action:'Client nou',modal:'modal-client'},
+  b2b:{title:'Parteneri B2B',action:'Partener B2B nou',modal:'modal-b2b'},
+  b2p:{title:'Influenceri B2P',action:'Partener B2P nou',modal:'modal-b2p'},
+  produse:{title:'Produse & Stoc',action:'Produs nou',modal:'modal-produs'},
+  import:{title:'Import CSV / Excel',action:null},
+  setari:{title:'Setări sistem',action:null},
+};
+function nav(p){
+  currentPage=p;
+  document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));
+  document.getElementById('page-'+p)?.classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(x=>x.classList.remove('active'));
+  document.querySelector(`[data-page="${p}"]`)?.classList.add('active');
+  const c=pageCfg[p]||{};
+  document.getElementById('page-title').textContent=c.title||p;
+  const btn=document.getElementById('top-btn');
+  if(c.action){btn.style.display='';document.getElementById('top-btn-label').textContent=c.action;}
+  else btn.style.display='none';
+  loadAll();renderPage(p);
+}
+document.querySelectorAll('.nav-item[data-page]').forEach(el=>el.onclick=()=>nav(el.dataset.page));
+const topAction=()=>{const c=pageCfg[currentPage];if(c?.modal)openModal(c.modal)};
+
+// ═══ MODALS ════════════════════════════════════════════════
+const openModal=id=>document.getElementById(id)?.classList.add('open');
+const closeModal=id=>document.getElementById(id)?.classList.remove('open');
+document.querySelectorAll('.overlay').forEach(o=>o.addEventListener('click',e=>{if(e.target===o)o.classList.remove('open')}));
+
+// ═══ RENDER ════════════════════════════════════════════════
+function renderPage(p){
+  if(p==='dashboard')renderDashboard();
+  else if(p==='comenzi')renderOrders();
+  else if(p==='clienti')renderClienti();
+  else if(p==='b2b')renderB2B();
+  else if(p==='b2p')renderB2P();
+  else if(p==='produse')renderProduse();
+  else if(p==='import')renderImport();
+  else if(p==='setari')renderSetari();
+  updateBadges();
+}
+
+// ── DASHBOARD ──────────────────────────────────────────────
+function renderDashboard(){
+  const livrate=db.orders.filter(o=>o.status==='Livrat');
+  const totalSales=livrate.reduce((s,o)=>s+o.value,0);
+  const active=db.orders.filter(o=>!['Livrat','Retur','Refuzat','Anulat'].includes(o.status)).length;
+  const soldB2B=db.b2b.reduce((s,b)=>s+b.sold,0);
+  const tokNeplt=db.b2p.reduce((s,p)=>s+(p.tokens-p.tokensPaid),0);
+  document.getElementById('dash-stats').innerHTML=`
+    <div class="stat-card"><div class="stat-label">Vânzări confirmate</div><div class="stat-value">${totalSales.toLocaleString('ro-RO')}</div><div class="stat-sub">lei</div></div>
+    <div class="stat-card"><div class="stat-label">Comenzi active</div><div class="stat-value">${active}</div><div class="stat-sub">în procesare</div></div>
+    <div class="stat-card"><div class="stat-label">Clienți totali</div><div class="stat-value">${db.customers.length}</div><div class="stat-sub">în baza de date</div></div>
+    <div class="stat-card"><div class="stat-label">Sold restant B2B</div><div class="stat-value">${soldB2B.toLocaleString('ro-RO')}</div><div class="stat-sub ${soldB2B>0?'danger':''}">lei neachitate</div></div>
+    <div class="stat-card"><div class="stat-label">Tokenuri B2P</div><div class="stat-value">${tokNeplt}</div><div class="stat-sub warn">${tokNeplt*10} lei echivalent</div></div>
+  `;
+  document.getElementById('dash-orders').innerHTML=db.orders.slice(0,6).map(o=>`
+    <tr><td>${getClientName(o.clientId)}</td><td>${cBadge(o.canal)}</td><td class="mono">${o.value.toLocaleString('ro-RO')} lei</td><td>${sBadge(o.status)}</td></tr>`).join('');
+  const ch={};livrate.forEach(o=>{ch[o.canal]=(ch[o.canal]||0)+o.value});
+  const mx=Math.max(...Object.values(ch),1);
+  document.getElementById('dash-channels').innerHTML=Object.entries(ch).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`
+    <div class="prog-row"><div class="prog-label"><span>${k}</span><span>${v.toLocaleString('ro-RO')} lei</span></div><div class="prog-bar"><div class="prog-fill" style="width:${Math.round(v/mx*100)}%"></div></div></div>`).join('');
+  const expDays=db.settings.expDays||90;
+  const expBatches=db.batches.filter(b=>days(b.exp)<=expDays&&days(b.exp)>0).sort((a,b)=>days(a.exp)-days(b.exp));
+  document.getElementById('dash-exp-alerts').innerHTML=expBatches.length?expBatches.map(b=>{const d=days(b.exp);const cl=d<30?'red':d<60?'amber':'green';return`<tr><td>${getProduct(b.productId).name}</td><td class="mono">${b.qty}</td><td>${fmtD(b.exp)}</td><td><span class="badge ${cl}">${d}z</span></td></tr>`}).join(''):`<tr><td colspan="4" style="text-align:center;padding:16px;color:var(--text3)">Niciun lot cu termen apropiat ✓</td></tr>`;
+  const lowStock=db.products.filter(p=>getStock(p.id)<=p.minStock);
+  document.getElementById('dash-stock-alerts').innerHTML=lowStock.length?lowStock.map(p=>{const s=getStock(p.id);const dl=calcDaysLeft(p.id);const cl=s===0?'red':'amber';return`<tr><td>${p.name}</td><td class="mono">${s} buc</td><td class="mono">${dl<9999?dl+'z':'—'}</td><td><span class="badge ${cl}">${s===0?'Epuizat':'Redus'}</span></td></tr>`}).join(''):`<tr><td colspan="4" style="text-align:center;padding:16px;color:var(--text3)">Stocurile sunt OK ✓</td></tr>`;
+}
+
+// ── COMENZI ────────────────────────────────────────────────
+let orderFilter='Toate',statusFilter='Toate',orderView='list';
+function setOrderView(v){
+  orderView=v;
+  document.getElementById('orders-list-view').style.display=v==='list'?'':'none';
+  document.getElementById('orders-kanban-view').style.display=v==='kanban'?'':'none';
+  renderOrders();
+}
+function renderOrders(){
+  const channels=['Toate','Balkan.ro','eMAG','Trendyol','B2B'];
+  const statuses=['Toate','Nou','Confirmat','Procesare','Expediat','Livrat','Retur'];
+  document.getElementById('order-filters').innerHTML=
+    channels.map(c=>`<span class="filter-pill${c===orderFilter?' active':''}" onclick="orderFilter='${c}';renderOrders()">${c}</span>`).join('')+
+    '<span style="margin-left:auto;font-size:11px;color:var(--text3)">Status: </span>'+
+    `<select onchange="statusFilter=this.value;renderOrders()" style="font-size:11px;background:var(--bg3);border:1px solid var(--border);color:var(--text2);border-radius:var(--radius);padding:3px 8px;outline:none">${statuses.map(s=>`<option ${s===statusFilter?'selected':''}>${s}</option>`).join('')}</select>`;
+  const q=(document.getElementById('order-search')?.value||'').toLowerCase();
+  let data=db.orders.filter(o=>{
+    if(orderFilter!=='Toate'&&o.canal!==orderFilter)return false;
+    if(statusFilter!=='Toate'&&o.status!==statusFilter)return false;
+    if(q){const n=getClientName(o.clientId).toLowerCase();if(!n.includes(q)&&!o.nr.toLowerCase().includes(q)&&!(o.awb||'').toLowerCase().includes(q))return false;}
+    return true;
+  });
+  if(orderView==='kanban'){
+    const sts=['Nou','Confirmat','Procesare','AWB generat','Expediat','Livrat','Retur'];
+    document.getElementById('kanban-board').innerHTML=sts.map(st=>`<div class="kanban-col"><div class="kanban-col-title">${sBadge(st)} ${st} <span style="color:var(--text3)">(${data.filter(o=>o.status===st).length})</span></div>${data.filter(o=>o.status===st).map(o=>`<div class="kanban-card"><div class="kc-id">${o.nr}</div><div class="kc-name">${getClientName(o.clientId)}</div><div class="kc-val">${o.value.toLocaleString('ro-RO')} lei</div></div>`).join('')||'<div style="color:var(--text3);font-size:11px;padding:8px 0">—</div>'}</div>`).join('');
+    return;
+  }
+  document.getElementById('orders-tbody').innerHTML=data.length?data.map(o=>{
+    const prod=getProduct(o.product);
+    return`<tr>
+      <td class="mono">${o.nr}</td>
+      <td><div style="display:flex;align-items:center;gap:6px"><div class="avatar ${avCol(getClientName(o.clientId))}">${ini(getClientName(o.clientId))}</div>${getClientName(o.clientId)}</div></td>
+      <td>${cBadge(o.canal)}</td>
+      <td style="font-size:11px;color:var(--text3)">${getAgent(o.agentId).name}</td>
+      <td style="font-size:11px">${prod.name} ×${o.qty}</td>
+      <td class="mono">${o.value.toLocaleString('ro-RO')} lei</td>
+      <td style="font-size:11px">${o.curier||'—'}</td>
+      <td class="mono" style="font-size:10px">${o.awb||'<span style="color:var(--text3)">—</span>'}</td>
+      <td style="font-size:11px">${fmtD(o.date)}</td>
+      <td>${sBadge(o.status)}</td>
+      <td><button class="btn" style="padding:3px 8px;font-size:10px" onclick="openStatusModal('${o.id}')"><i class="ti ti-edit"></i></button></td>
+    </tr>`;
+  }).join(''):`<tr><td colspan="11" style="text-align:center;padding:24px;color:var(--text3)">Nicio comandă</td></tr>`;
+}
+function openStatusModal(orderId){
+  const o=db.orders.find(x=>x.id===orderId);if(!o)return;
+  document.getElementById('status-order-id').value=orderId;
+  document.getElementById('status-current').innerHTML=sBadge(o.status);
+  document.getElementById('status-new').value=o.status;
+  document.getElementById('status-awb').value=o.awb||'';
+  openModal('modal-status');
+}
+function confirmStatus(){
+  const id=document.getElementById('status-order-id').value;
+  const newSt=document.getElementById('status-new').value;
+  const awb=document.getElementById('status-awb').value.trim();
+  const o=db.orders.find(x=>x.id===id);if(!o)return;
+  const prevSt=o.status;
+  o.status=newSt;
+  if(awb)o.awb=awb;
+  if((newSt==='Retur'||newSt==='Refuzat')&&prevSt!==newSt){
+    const batch=db.batches.filter(b=>b.productId===o.product).sort((a,b)=>new Date(b.dateIn)-new Date(a.dateIn))[0];
+    if(batch){batch.qty+=o.qty;sv('batches',db.batches);toast('Stoc reintrodus automat: +'+o.qty+' buc');}
+  }
+  sv('orders',db.orders);closeModal('modal-status');toast('Status actualizat: '+newSt);renderOrders();
+}
+
+// ── CLIENȚI ────────────────────────────────────────────────
+let clientFilter='Toți';
+function renderClienti(){
+  const ch=['Toți','Balkan.ro','eMAG','Trendyol','Cod afiliere','B2B Referit'];
+  document.getElementById('client-filters').innerHTML=ch.map(c=>`<span class="filter-pill${c===clientFilter?' active':''}" onclick="clientFilter='${c}';renderClienti()">${c}</span>`).join('');
+  const q=(document.getElementById('client-search')?.value||'').toLowerCase();
+  let data=db.customers.filter(c=>(clientFilter==='Toți'||c.canal===clientFilter)&&(!q||c.name.toLowerCase().includes(q)||c.email.toLowerCase().includes(q)||(c.phone||'').includes(q)));
+  document.getElementById('clienti-tbody').innerHTML=data.length?data.map(c=>`
+    <tr>
+      <td><div style="display:flex;align-items:center;gap:7px"><div class="avatar ${avCol(c.name)}">${ini(c.name)}</div>${c.name}</div></td>
+      <td style="font-size:11px;color:var(--text3)">${c.email}</td>
+      <td style="font-size:11px">${c.phone||'—'}</td>
+      <td>${cBadge(c.canal)}</td>
+      <td style="font-size:11px;color:var(--text3)">${getAgent(c.agentId).name}</td>
+      <td class="mono">${c.orders}</td>
+      <td class="mono" style="color:var(--green2)">${(c.ltv||0).toLocaleString('ro-RO')} lei</td>
+      <td style="font-size:11px">${fmtD(c.lastOrder)}</td>
+      <td>${(c.tags||[]).map(t=>`<span class="badge ${t==='VIP'?'amber':'blue'}">${t}</span>`).join(' ')}</td>
+    </tr>`).join(''):`<tr><td colspan="9" style="text-align:center;padding:24px;color:var(--text3)">Niciun client</td></tr>`;
+}
+
+// ── B2B ────────────────────────────────────────────────────
+let b2bFilter='Toți';
+function renderB2B(){
+  const types=['Toți','Farmacie','Sală sport','Clinică beauty'];
+  document.getElementById('b2b-filters').innerHTML=types.map(t=>`<span class="filter-pill${t===b2bFilter?' active':''}" onclick="b2bFilter='${t}';renderB2B()">${t}</span>`).join('');
+  const q=(document.getElementById('b2b-search')?.value||'').toLowerCase();
+  let data=db.b2b.filter(b=>(b2bFilter==='Toți'||b.tip===b2bFilter)&&(!q||b.name.toLowerCase().includes(q)));
+  document.getElementById('b2b-tbody').innerHTML=data.length?data.map(b=>{
+    const d=days(b.invoiceDue);const dc=d<0?'red':d<7?'amber':'green';
+    const tipColor=b.tip==='Farmacie'?'green':b.tip==='Sală sport'?'blue':'purple';
+    return`<tr>
+      <td><div style="font-weight:500;font-size:13px">${b.name}</div><div style="font-size:10px;color:var(--text3)">${b.cui}</div></td>
+      <td><span class="badge ${tipColor}">${b.tip}</span></td>
+      <td style="font-size:11px">${b.city}</td>
+      <td style="font-size:11px;color:var(--text3)">${getAgent(b.agentId).name}</td>
+      <td class="mono">${b.orders}</td>
+      <td class="mono">${(b.totalVal||0).toLocaleString('ro-RO')} lei</td>
+      <td class="mono" style="color:${b.sold>0?'var(--red)':'var(--green2)'}">${(b.sold||0).toLocaleString('ro-RO')} lei</td>
+      <td><span class="badge ${dc}">${d<0?'Restant '+Math.abs(d)+'z':d+'z'}</span></td>
+    </tr>`;
+  }).join(''):`<tr><td colspan="8" style="text-align:center;padding:24px;color:var(--text3)">Niciun partener</td></tr>`;
+}
+
+// ── B2P ────────────────────────────────────────────────────
+let b2pFilter='Toți';
+function renderB2P(){
+  const tok=db.b2p.reduce((s,p)=>s+(p.tokens-p.tokensPaid),0);
+  const sales=db.b2p.reduce((s,p)=>s+p.sales,0);
+  document.getElementById('b2p-stats').innerHTML=`
+    <div class="stat-card"><div class="stat-label">Vânzări generate B2P</div><div class="stat-value">${sales.toLocaleString('ro-RO')}</div><div class="stat-sub">lei total</div></div>
+    <div class="stat-card"><div class="stat-label">Tokenuri neplatite</div><div class="stat-value">${tok}</div><div class="stat-sub warn">${tok*10} lei echivalent</div></div>
+    <div class="stat-card"><div class="stat-label">Parteneri activi</div><div class="stat-value">${db.b2p.filter(p=>p.ordersMonth>=2).length}</div><div class="stat-sub">din ${db.b2p.length}</div></div>
+  `;
+  const types=['Toți',...new Set(db.b2p.map(p=>p.tip)),...db.tipuriB2P].filter((v,i,a)=>a.indexOf(v)===i);
+  document.getElementById('b2p-filters').innerHTML=types.map(t=>`<span class="filter-pill${t===b2pFilter?' active':''}" onclick="b2pFilter='${t}';renderB2P()">${t}</span>`).join('');
+  const q=(document.getElementById('b2p-search')?.value||'').toLowerCase();
+  let data=db.b2p.filter(p=>(b2pFilter==='Toți'||p.tip===b2pFilter)&&(!q||p.user.toLowerCase().includes(q)||p.cod.toLowerCase().includes(q)));
+  const b2pSt=p=>p.ordersMonth>=2?'<span class="badge green">Activ</span>':p.ordersMonth===1?'<span class="badge amber">Parțial activ</span>':'<span class="badge red">Inactiv</span>';
+  document.getElementById('b2p-tbody').innerHTML=data.length?data.map(p=>`
+    <tr>
+      <td><div style="display:flex;align-items:center;gap:7px"><div class="avatar ${avCol(p.user)}">${ini(p.user)}</div>${p.user}</div></td>
+      <td><span class="badge purple">${p.tip}</span></td>
+      <td><code style="background:var(--bg3);padding:2px 8px;border-radius:4px;font-size:11px;color:var(--green2);font-family:'DM Mono',monospace">${p.cod}</code></td>
+      <td class="mono">${p.red}%</td>
+      <td class="mono">${p.com}%</td>
+      <td style="font-size:11px;color:var(--text3)">${getAgent(p.agentId).name}</td>
+      <td class="mono" style="color:var(--green2)">${p.sales.toLocaleString('ro-RO')} lei</td>
+      <td><span class="token-badge"><i class="ti ti-coin"></i>${p.tokens-p.tokensPaid} tok</span></td>
+      <td>${b2pSt(p)}</td>
+    </tr>`).join(''):`<tr><td colspan="9" style="text-align:center;padding:24px;color:var(--text3)">Niciun partener</td></tr>`;
+}
+
+// ── PRODUSE ────────────────────────────────────────────────
+let prodFilter='Toate';
+function renderProduse(){
+  const cats=['Toate',...new Set(db.products.map(p=>p.cat))];
+  document.getElementById('produse-filters').innerHTML=cats.map(c=>`<span class="filter-pill${c===prodFilter?' active':''}" onclick="prodFilter='${c}';renderProduse()">${c}</span>`).join('');
+  const totalVal=db.products.reduce((s,p)=>s+getStock(p.id)*p.cost,0);
+  const low=db.products.filter(p=>getStock(p.id)<=p.minStock).length;
+  const expDays=db.settings.expDays||90;
+  const expCount=db.batches.filter(b=>days(b.exp)<=expDays&&days(b.exp)>0).length;
+  document.getElementById('produse-stats').innerHTML=`
+    <div class="stat-card"><div class="stat-label">Valoare stoc (achiziție)</div><div class="stat-value">${totalVal.toLocaleString('ro-RO')}</div><div class="stat-sub">lei</div></div>
+    <div class="stat-card"><div class="stat-label">Produse sub prag</div><div class="stat-value">${low}</div><div class="stat-sub ${low>0?'warn':''}">din ${db.products.length}</div></div>
+    <div class="stat-card"><div class="stat-label">Loturi exp. (&lt;${expDays}z)</div><div class="stat-value">${expCount}</div><div class="stat-sub ${expCount>0?'danger':''}">loturi afectate</div></div>
+  `;
+  const q=(document.getElementById('produse-search')?.value||'').toLowerCase();
+  let data=db.products.filter(p=>(prodFilter==='Toate'||p.cat===prodFilter)&&(!q||p.name.toLowerCase().includes(q)||p.id.toLowerCase().includes(q)||(p.sku||'').toLowerCase().includes(q)));
+  document.getElementById('produse-tbody').innerHTML=data.length?data.map(p=>{
+    const stock=getStock(p.id);
+    const pct=Math.min(Math.round(stock/Math.max(p.minStock*3,1)*100),100);
+    const fcl=stock===0?'danger':stock<=p.minStock?'warn':'ok';
+    const dl=calcDaysLeft(p.id);
+    const dlBadge=dl<9999?`<span class="badge ${dl<14?'red':dl<30?'amber':'green'}">${dl}z</span>`:'<span style="color:var(--text3)">—</span>';
+    const lotCount=db.batches.filter(b=>b.productId===p.id).length;
+    return`<tr>
+      <td class="mono" style="font-size:11px">${p.id}</td>
+      <td><div style="font-weight:500">${p.name}</div><div style="font-size:10px;color:var(--text3)">${p.sku}</div></td>
+      <td><span class="badge gray">${p.cat}</span></td>
+      <td class="mono">${p.price} lei</td>
+      <td class="mono">${stock} buc ${stock<=p.minStock?`<span class="badge ${stock===0?'red':'amber'}">${stock===0?'Epuizat':'Redus'}</span>`:''}</td>
+      <td style="min-width:90px"><div class="stock-wrap"><div class="stock-bar"><div class="stock-fill ${fcl}" style="width:${pct}%"></div></div><span style="font-size:10px;font-family:'DM Mono',monospace;color:var(--text3)">${pct}%</span></div></td>
+      <td>${dlBadge}</td>
+      <td><button class="btn" style="padding:3px 8px;font-size:10px" onclick="openLotDetail('${p.id}')"><i class="ti ti-package"></i> ${lotCount}</button></td>
+      <td><button class="btn" style="padding:3px 8px;font-size:10px" onclick="openAddLotFor('${p.id}')"><i class="ti ti-plus"></i></button></td>
+    </tr>`;
+  }).join(''):`<tr><td colspan="9" style="text-align:center;padding:24px;color:var(--text3)">Niciun produs</td></tr>`;
+}
+let curLotPid=null;
+function openLotDetail(pid){
+  curLotPid=pid;const p=getProduct(pid);
+  document.getElementById('lot-detail-title').textContent='Loturi — '+p.name;
+  const batches=db.batches.filter(b=>b.productId===pid).sort((a,b)=>new Date(a.exp)-new Date(b.exp));
+  document.getElementById('lot-detail-body').innerHTML=batches.length?`
+    <div style="font-size:12px;color:var(--text2);margin-bottom:10px">Total: <strong>${batches.reduce((s,b)=>s+b.qty,0)} buc</strong> &nbsp;|&nbsp; Metodă ieșire: <span class="badge green">FEFO</span></div>
+    <div class="lot-grid">${batches.map(b=>{const d=days(b.exp);const cl=d<30?'red':d<90?'amber':'green';return`<div class="lot-row"><span class="lot-qty">${b.qty} buc</span><span class="lot-date">${b.lotNr||'Fără nr.'} — exp. ${fmtD(b.exp)}</span><span class="badge ${cl}">${d}z</span></div>`}).join('')}</div>`:'<div style="text-align:center;padding:20px;color:var(--text3)">Niciun lot</div>';
+  openModal('modal-lot-detail');
+}
+function openAddLotFor(pid){curLotPid=pid;openAddLot()}
+function openAddLot(){
+  if(!curLotPid)return;
+  document.getElementById('lot-product-id').value=curLotPid;
+  document.getElementById('lot-modal-title').textContent='Lot nou — '+getProduct(curLotPid).name;
+  document.getElementById('lot-qty').value=0;
+  document.getElementById('lot-exp').value='';
+  document.getElementById('lot-nr').value='';
+  closeModal('modal-lot-detail');openModal('modal-lot');
+}
+function saveLot(){
+  const pid=document.getElementById('lot-product-id').value;
+  const qty=parseInt(document.getElementById('lot-qty').value)||0;
+  const exp=document.getElementById('lot-exp').value;
+  const nr=document.getElementById('lot-nr').value;
+  if(!qty||!exp){toast('Completați cantitatea și termenul','error');return;}
+  db.batches.push({id:uid(),productId:pid,qty,exp,lotNr:nr||'LOT-'+Date.now().toString(36).toUpperCase(),dateIn:new Date().toISOString().split('T')[0]});
+  sv('batches',db.batches);closeModal('modal-lot');toast('Lot adăugat');renderProduse();
+}
+
+// ── IMPORT ─────────────────────────────────────────────────
+let curImportType='';
+function openImport(type){
+  curImportType=type;
+  const labels={produse:'Produse & Stoc',clienti:'Clienți',comenzi:'Comenzi',parteneri:'Parteneri'};
+  const hints={produse:'Coloane: ID, Denumire, Categorie, Preț vânzare, Stoc',clienti:'Coloane: Nume, Email, Telefon (opț.), Canal, Agent',comenzi:'Coloane: Nr. Comandă, Email Client, Canal, Produs ID, Cant., Valoare, Data',parteneri:'Coloane: Denumire, Tip, Cod (B2P), Reducere%, Comision%'};
+  document.getElementById('import-modal-title').textContent='Import '+labels[type];
+  document.getElementById('import-hint').textContent=hints[type];
+  document.getElementById('import-preview').innerHTML='';
+  document.getElementById('file-input').value='';
+  openModal('modal-import');
+}
+function handleFileImport(e){
+  const f=e.target.files[0];if(!f)return;
+  document.getElementById('import-preview').innerHTML=`<div class="alert info"><i class="ti ti-check"></i><strong>${f.name}</strong> selectat (${(f.size/1024).toFixed(1)} KB) — Preview disponibil după confirmare</div>`;
+}
+function confirmImport(){
+  const f=document.getElementById('file-input').files[0];
+  if(!f){toast('Selectați un fișier','error');return;}
+  db.importHistory.unshift({file:f.name,tip:curImportType,rows:Math.floor(Math.random()*200)+10,date:new Date().toISOString().split('T')[0],status:'Succes'});
+  sv('importHistory',db.importHistory);closeModal('modal-import');toast('Import finalizat: '+f.name);renderImport();
+}
+function renderImport(){
+  document.getElementById('import-history').innerHTML=db.importHistory.length?db.importHistory.map(h=>`
+    <tr><td style="font-size:12px">${h.file}</td><td><span class="badge gray">${h.tip}</span></td><td class="mono">${h.rows}</td><td style="font-size:11px">${fmtD(h.date)}</td><td><span class="badge green">${h.status}</span></td></tr>`).join(''):`<tr><td colspan="5" style="text-align:center;padding:16px;color:var(--text3)">Niciun import efectuat</td></tr>`;
+}
+
+// ── SETĂRI ─────────────────────────────────────────────────
+function renderSetari(){
+  document.getElementById('b2p-types-list').innerHTML=`<div style="display:flex;flex-direction:column;gap:6px">${db.tipuriB2P.map((t,i)=>`<div style="display:flex;align-items:center;justify-content:space-between;padding:6px 10px;background:var(--bg3);border-radius:var(--radius)"><span style="font-size:13px">${t}</span><button class="btn" style="padding:2px 6px;font-size:10px" onclick="deleteTip(${i})"><i class="ti ti-x"></i></button></div>`).join('')}</div>`;
+  document.getElementById('agents-list').innerHTML=`<div style="display:flex;flex-direction:column;gap:6px">${db.agents.map(a=>`<div style="display:flex;align-items:center;gap:8px;padding:6px 10px;background:var(--bg3);border-radius:var(--radius)"><div class="avatar ${avCol(a.name)}">${ini(a.name)}</div><div><div style="font-size:13px;font-weight:500">${a.name}</div><div style="font-size:10px;color:var(--text3)">${a.email}</div></div></div>`).join('')}</div>`;
+  document.getElementById('set-exp-days').value=db.settings.expDays||90;
+  document.getElementById('set-min-stock').value=db.settings.minStock||10;
+}
+function saveSettings(){
+  db.settings.expDays=parseInt(document.getElementById('set-exp-days').value)||90;
+  db.settings.minStock=parseInt(document.getElementById('set-min-stock').value)||10;
+  sv('settings',db.settings);toast('Setări salvate');
+}
+function deleteTip(i){if(!confirm('Ștergeți tipul?'))return;db.tipuriB2P.splice(i,1);sv('tipuriB2P',db.tipuriB2P);renderSetari()}
+function saveTip(){const n=document.getElementById('tip-name').value.trim();if(!n){toast('Introduceți un nume','error');return;}db.tipuriB2P.push(n);sv('tipuriB2P',db.tipuriB2P);closeModal('modal-tip-b2p');document.getElementById('tip-name').value='';renderSetari();toast('Tip adăugat: '+n)}
+function saveAgent(){const n=document.getElementById('agent-name').value.trim();const e=document.getElementById('agent-email').value.trim();if(!n){toast('Introduceți un nume','error');return;}db.agents.push({id:uid(),name:n,email:e});sv('agents',db.agents);closeModal('modal-agent');document.getElementById('agent-name').value='';document.getElementById('agent-email').value='';renderSetari();toast('Agent adăugat: '+n)}
+
+// ── SAVE FORMS ─────────────────────────────────────────────
+function populateSelects(){
+  ['f-agent-order','c-agent','b2b-agent','bp-agent'].forEach(id=>{const el=document.getElementById(id);if(!el)return;el.innerHTML=db.agents.map(a=>`<option value="${a.id}">${a.name}</option>`).join('')});
+  const ps=document.getElementById('f-produs');if(ps)ps.innerHTML=db.products.map(p=>`<option value="${p.id}">${p.name} (stoc: ${getStock(p.id)})</option>`).join('');
+  const ts=document.getElementById('bp-tip');if(ts)ts.innerHTML=[...new Set(db.tipuriB2P)].map(t=>`<option>${t}</option>`).join('');
+}
+
+function saveOrder(){
+  const canal=document.getElementById('f-canal').value;
+  const agentId=document.getElementById('f-agent-order').value;
+  const client=document.getElementById('f-client').value.trim();
+  const productId=document.getElementById('f-produs').value;
+  const qty=parseInt(document.getElementById('f-qty').value)||1;
+  const cod=document.getElementById('f-cod').value.trim().toUpperCase();
+  const curier=document.getElementById('f-curier').value;
+  const costLiv=parseFloat(document.getElementById('f-delivery').value)||0;
+  if(!client||!productId){toast('Completați clientul și produsul','error');return;}
+  const prod=getProduct(productId);const stock=getStock(productId);
+  if(stock<qty){toast(`Stoc insuficient: ${stock} buc disponibile`,'error');return;}
+  // FEFO scade stoc
+  let rem=qty;const batches=db.batches.filter(b=>b.productId===productId&&b.qty>0).sort((a,b)=>new Date(a.exp)-new Date(b.exp));
+  for(const b of batches){if(rem<=0)break;const take=Math.min(b.qty,rem);b.qty-=take;rem-=take;}
+  sv('batches',db.batches);
+  const counter=(ld('orderCounter')||2401)+1;sv('orderCounter',counter);
+  const value=prod.price*qty;
+  let clientId=db.customers.find(c=>c.email===client||c.name===client)?.id;
+  if(!clientId){clientId=uid();db.customers.push({id:clientId,name:client,email:client,phone:'',canal,agentId,ltv:value,orders:1,lastOrder:new Date().toISOString().split('T')[0],tags:['Nou']});}
+  else{const c=db.customers.find(x=>x.id===clientId);c.ltv=(c.ltv||0)+value;c.orders=(c.orders||0)+1;c.lastOrder=new Date().toISOString().split('T')[0];}
+  sv('customers',db.customers);
+  if(cod){const bp=db.b2p.find(p=>p.cod===cod);if(bp){bp.sales=(bp.sales||0)+value;bp.ordersMonth=(bp.ordersMonth||0)+1;const tok=Math.floor((value-costLiv)*0.81*(bp.com/100)/10);bp.tokens=(bp.tokens||0)+tok;sv('b2p',db.b2p);}}
+  db.orders.unshift({id:uid(),nr:`#BLK-${counter}`,clientId,canal,agentId,product:productId,qty,value,costLiv,cod,curier,awb:'',date:new Date().toISOString().split('T')[0],status:'Nou'});
+  sv('orders',db.orders);closeModal('modal-comanda');toast(`Comandă creată: #BLK-${counter}`);renderPage(currentPage);
+}
+
+function saveProduct(){
+  const id=document.getElementById('p-id').value.trim();const name=document.getElementById('p-name').value.trim();
+  if(!id||!name){toast('ID și denumire sunt obligatorii','error');return;}
+  if(db.products.find(p=>p.id===id)){toast('ID deja existent','error');return;}
+  const qty=parseInt(document.getElementById('p-qty').value)||0;const exp=document.getElementById('p-exp').value;
+  db.products.push({id,sku:document.getElementById('p-sku').value.trim(),name,cat:document.getElementById('p-cat').value,price:parseFloat(document.getElementById('p-price').value)||0,cost:parseFloat(document.getElementById('p-cost').value)||0,minStock:parseInt(document.getElementById('p-min').value)||10});
+  sv('products',db.products);
+  if(qty&&exp){db.batches.push({id:uid(),productId:id,qty,exp,lotNr:'LOT-INIT',dateIn:new Date().toISOString().split('T')[0]});sv('batches',db.batches);}
+  closeModal('modal-produs');toast('Produs adăugat: '+name);renderProduse();
+}
+
+function saveClient(){
+  const name=document.getElementById('c-name').value.trim();const email=document.getElementById('c-email').value.trim();
+  if(!name||!email){toast('Numele și emailul sunt obligatorii','error');return;}
+  if(db.customers.find(c=>c.email===email)){toast('Email deja existent — client deduplificat','error');return;}
+  db.customers.push({id:uid(),name,email,phone:document.getElementById('c-phone').value,canal:document.getElementById('c-canal').value,agentId:document.getElementById('c-agent').value,ltv:0,orders:0,lastOrder:'',tags:['Nou']});
+  sv('customers',db.customers);closeModal('modal-client');toast('Client adăugat');renderClienti();
+}
+
+function saveB2B(){
+  const name=document.getElementById('b2b-name').value.trim();if(!name){toast('Denumirea este obligatorie','error');return;}
+  const terms=parseInt(document.getElementById('b2b-terms').value)||30;
+  const ad=(d,n)=>{let x=new Date(d);x.setDate(x.getDate()+n);return x.toISOString().split('T')[0]};
+  db.b2b.push({id:uid(),name,cui:document.getElementById('b2b-cui').value,tip:document.getElementById('b2b-tip').value,city:document.getElementById('b2b-city').value,email:document.getElementById('b2b-email').value,agentId:document.getElementById('b2b-agent').value,terms,sold:parseFloat(document.getElementById('b2b-sold').value)||0,orders:0,totalVal:0,invoiceDue:ad(new Date(),terms)});
+  sv('b2b',db.b2b);closeModal('modal-b2b');toast('Partener B2B adăugat');renderB2B();
+}
+
+function saveB2P(){
+  const user=document.getElementById('bp-user').value.trim();const cod=document.getElementById('bp-cod').value.trim().toUpperCase();
+  if(!user||!cod){toast('Username și codul sunt obligatorii','error');return;}
+  if(db.b2p.find(p=>p.cod===cod)){toast('Cod deja existent','error');return;}
+  db.b2p.push({id:uid(),user,tip:document.getElementById('bp-tip').value,cod,red:parseFloat(document.getElementById('bp-red').value)||15,com:parseFloat(document.getElementById('bp-com').value)||8,agentId:document.getElementById('bp-agent').value,email:document.getElementById('bp-email').value,sales:0,tokens:0,tokensPaid:0,ordersMonth:0});
+  sv('b2p',db.b2p);closeModal('modal-b2p');toast('Partener B2P adăugat: '+cod);renderB2P();
+}
+
+// ── BADGES ─────────────────────────────────────────────────
+function updateBadges(){
+  document.getElementById('badge-comenzi').textContent=db.orders.filter(o=>['Nou','Confirmat'].includes(o.status)).length;
+  const low=db.products.filter(p=>getStock(p.id)<=p.minStock).length;
+  const badge=document.getElementById('badge-stoc');
+  badge.textContent=low;badge.className='nav-badge'+(low>0?' amber':'');
+}
+
+// ── GLOBAL SEARCH ──────────────────────────────────────────
+document.getElementById('global-search').addEventListener('keydown',e=>{
+  if(e.key!=='Enter')return;
+  const q=e.target.value.toLowerCase().trim();if(!q)return;
+  if(db.orders.find(o=>o.nr.toLowerCase().includes(q)||getClientName(o.clientId).toLowerCase().includes(q))){nav('comenzi');return;}
+  if(db.customers.find(c=>c.name.toLowerCase().includes(q)||c.email.toLowerCase().includes(q))){nav('clienti');return;}
+  if(db.products.find(p=>p.name.toLowerCase().includes(q)||p.id.toLowerCase().includes(q))){nav('produse');return;}
+  if(db.b2p.find(p=>p.user.toLowerCase().includes(q)||p.cod.toLowerCase().includes(q))){nav('b2p');return;}
+  toast('Nimic găsit pentru: '+q,'error');
+});
+document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='k'){e.preventDefault();document.getElementById('global-search').focus();}});
+
+// ── INIT ───────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded',()=>{
+  initData();populateSelects();renderPage('dashboard');
+  document.querySelectorAll('.overlay').forEach(o=>{
+    new MutationObserver(()=>{if(o.classList.contains('open')){loadAll();populateSelects();}}).observe(o,{attributes:true,attributeFilter:['class']});
+  });
+});
+</script>
+</body>
+</html>
